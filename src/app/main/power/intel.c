@@ -392,6 +392,21 @@ void power_event(void) {
         }
         battery_debug();
 
+#if CONFIG_POWER_ON_AC
+        // Power on when AC is connected while the system is off. As ac_last
+        // starts as unplugged, this also runs on the first event after the EC
+        // boots with AC present, which covers restoring power to a system
+        // without a battery.
+        if (!ac_new) {
+            update_power_state();
+            if (power_state == POWER_STATE_OFF) {
+                INFO("%02X: Power on from AC\n", main_cycle);
+                power_on();
+                power_wakeup_type = POWER_WAKEUP_TYPE_OTHER;
+            }
+        }
+#endif // CONFIG_POWER_ON_AC
+
         // Send SCI to update AC and battery information
         ac_send_sci = true;
     }

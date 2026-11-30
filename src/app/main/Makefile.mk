@@ -50,6 +50,11 @@ endif
 CFLAGS += -DPOWER_LIMIT_AC=$(CONFIG_POWER_LIMIT_AC)
 CFLAGS += -DPOWER_LIMIT_DC=$(CONFIG_POWER_LIMIT_DC)
 
+# Power on when the AC adapter is connected while the system is off
+ifeq ($(CONFIG_POWER_ON_AC),y)
+CFLAGS += -DCONFIG_POWER_ON_AC=1
+endif
+
 ifeq ($(CONFIG_BUS_ESPI),y)
 CFLAGS += -DCONFIG_BUS_ESPI=1
 
