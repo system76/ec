@@ -165,18 +165,7 @@ static int8_t peci_get_tjmax(uint8_t *max) {
 }
 
 int8_t peci_get_temp(int16_t *const temp) {
-    peci_req.addr = PECI_CPU_ADDR;
-    peci_req.wr_len = PECI_GET_TEMP_WR_LEN;
-    peci_req.rd_len = PECI_GET_TEMP_RD_LEN;
-    peci_req.cmd = PECI_CMD_GET_TEMP;
-
-    int8_t err = peci_transaction();
-    if (err) {
-        WARN("PECI GetTemp() error: %d\n", err);
-        return err;
-    }
-
-    int16_t offset = (peci_resp.data[1] << 8) | peci_resp.data[0];
+    int8_t err;
 
     static uint8_t tjmax = 0;
     if (tjmax == 0) {
@@ -186,6 +175,19 @@ int8_t peci_get_temp(int16_t *const temp) {
             return err;
         }
     }
+
+    peci_req.addr = PECI_CPU_ADDR;
+    peci_req.wr_len = PECI_GET_TEMP_WR_LEN;
+    peci_req.rd_len = PECI_GET_TEMP_RD_LEN;
+    peci_req.cmd = PECI_CMD_GET_TEMP;
+
+    err = peci_transaction();
+    if (err) {
+        WARN("PECI GetTemp() error: %d\n", err);
+        return err;
+    }
+
+    int16_t offset = (peci_resp.data[1] << 8) | peci_resp.data[0];
 
     // Discard the fractional value.
     *temp = tjmax + (offset >> 6);
