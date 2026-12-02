@@ -121,6 +121,7 @@ int8_t peci_transaction(void) {
     err = peci_wait_finish();
     if (err) {
         peci_clear_status();
+        HOCTLR = 0;
         return err;
     }
 
@@ -128,6 +129,7 @@ int8_t peci_transaction(void) {
     if (status & HW_ERR) {
         ERROR("PECI hardware error: %02X\n", status);
         peci_clear_status();
+        HOCTLR = 0;
         return -EIO;
     }
 
@@ -142,6 +144,7 @@ int8_t peci_transaction(void) {
     }
 
     peci_clear_status();
+    HOCTLR = 0;
     return 0;
 }
 
