@@ -158,8 +158,7 @@ static int8_t peci_get_tjmax(uint8_t *max) {
         return err;
     }
 
-    // peci_resp.data[1] is Tcontrol
-    *max = peci_resp.data[2];
+    *max = peci_resp.data[3];
 
     return 0;
 }
